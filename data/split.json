@@ -1,0 +1,37 @@
+{
+  "seed": 0,
+  "units": {
+    "train": [
+      "Amazon",
+      "Apple",
+      "Coca-Cola",
+      "Intel",
+      "Microsoft",
+      "NVIDIA",
+      "Procter & Gamble",
+      "US growth",
+      "US labor"
+    ],
+    "val": [
+      "Exxon Mobil",
+      "Johnson & Johnson",
+      "Meta Platforms",
+      "US oil"
+    ],
+    "test": [
+      "Alphabet",
+      "JPMorgan Chase",
+      "Tesla",
+      "US inflation",
+      "US rates",
+      "Visa",
+      "Walmart"
+    ]
+  },
+  "briefs": {
+    "train": 273,
+    "val": 70,
+    "test": 162
+  },
+  "test_sha256": "b02c382fb2ab64a6659acd747463a105d566aed166b0905412f4a4e7f647667d"
+}
