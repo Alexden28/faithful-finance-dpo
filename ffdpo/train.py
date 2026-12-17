@@ -9,11 +9,14 @@ from .guard import wait_until_safe
 
 LORA = {"r": 16, "lora_alpha": 32, "lora_dropout": 0.05, "task_type": "CAUSAL_LM",
         "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]}
-COMMON = {"per_device_train_batch_size": 4, "gradient_accumulation_steps": 4,  # 16 examples per update
-          "max_length": 768, "warmup_steps": 0.1, "lr_scheduler_type": "linear", "bf16": True,
+COMMON = {"max_length": 768, "warmup_steps": 0.1, "lr_scheduler_type": "linear", "bf16": True,
           "gradient_checkpointing": True, "logging_steps": 5, "save_strategy": "no", "report_to": "none"}
-SFT = {"learning_rate": 2e-4, "num_train_epochs": 3}
-DPO = {"learning_rate": 1e-4, "num_train_epochs": 3, "beta": 0.1}
+# 16 examples per update in both stages. A DPO example is two texts, so its micro-batch is half as big.
+SFT = {"learning_rate": 2e-4, "num_train_epochs": 3,
+       "per_device_train_batch_size": 4, "gradient_accumulation_steps": 4}
+DPO = {"learning_rate": 1e-4, "num_train_epochs": 3, "beta": 0.1,
+       "per_device_train_batch_size": 2, "gradient_accumulation_steps": 8,
+       "precompute_ref_log_probs": True}  # the reference never changes: one pass, not one per step
 
 
 def sft_trainer(model, tok, rows: list[dict], out: Path, seed: int, **params):

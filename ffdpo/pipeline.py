@@ -104,6 +104,9 @@ def dpo(size: str, seed: int, sft_adapter: Path, name: str | None = None, **over
 def tune(size: str) -> None:
     """DPO settings compared on the validation set only, with one seed. The choice is in train.DPO."""
     sft_adapter = sft(size, 0)
+    m = Loaded(size, [sft_adapter])
+    write_split(m, "val", "sft-seed0")
+    m.free()
     for cfg in DPO_GRID:
         name = "tune-" + "-".join(f"{k}{v}" for k, v in cfg.items())
         m = Loaded(size, [sft_adapter, dpo(size, 0, sft_adapter, name, **cfg)])

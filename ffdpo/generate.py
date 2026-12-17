@@ -28,6 +28,9 @@ def load_model(model_id: str, adapters: list[Path] = ()):
     from peft import PeftModel
     from transformers import AutoModelForCausalLM
 
+    # Windows moves tensors to slow system RAM before CUDA runs out of memory. With a cap just under
+    # the card's size, PyTorch frees its cache instead.
+    torch.cuda.set_per_process_memory_fraction(0.9)
     model = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.bfloat16, device_map="cuda")
     for path in adapters:
         model = PeftModel.from_pretrained(model, str(path)).merge_and_unload()
