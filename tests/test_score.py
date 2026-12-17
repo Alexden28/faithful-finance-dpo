@@ -1,6 +1,6 @@
 from finllm_qa.briefs import Brief
 
-from ffdpo.outside import sizes_change, states_cause, swapped_order
+from ffdpo.outside import calls_fall_improvement, sizes_change, states_cause, swapped_order
 from ffdpo.pairs import MAX_PER_BRIEF, build_pairs
 from ffdpo.score import score
 
@@ -48,6 +48,16 @@ def test_swapped_order_is_seen_outside_the_checker():
 def test_invented_cause():
     assert states_cause("Prices rose due to strong demand.")
     assert not states_cause(GOOD)
+
+
+def test_a_fall_called_an_improvement():
+    xom = Brief("Exxon_Mobil-FY2013", "company", "Exxon Mobil", "FY2013", "FY2012",
+                {"revenue": (420836e6, 451509e6), "net_income": (32580e6, 44880e6), "eps": (7.37, 9.70)})
+    assert calls_fall_improvement("Exxon Mobil managed to improve its net income, dropping from USD 44,880 million.", xom)
+    assert calls_fall_improvement("Its diluted earnings per share (EPS) improved to USD 7.37.", xom)
+    assert not calls_fall_improvement("Exxon Mobil's net income fell to USD 32,580 million.", xom)
+    assert not calls_fall_improvement("It improved efficiency despite lower revenue.", xom)
+    assert not calls_fall_improvement("US CPI inflation improved to 2.87%.", CPI)
 
 
 def test_size_of_change_is_a_figure_not_in_the_brief():

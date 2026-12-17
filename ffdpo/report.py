@@ -13,7 +13,7 @@ import numpy as np
 
 from . import data
 from .generate import read_jsonl
-from .outside import sizes_change, states_cause, swapped_order
+from .outside import calls_fall_improvement, sizes_change, states_cause, swapped_order
 from .score import score
 from .train import DPO
 
@@ -23,7 +23,7 @@ SYSTEMS = ("base_rp", "base", "sft", "dpo")
 SYSTEM_LABEL = {"base_rp": "Base, repetition penalty 1.1", "base": "Base", "sft": "+ SFT", "dpo": "+ SFT + DPO"}
 PAIRS = (("sft", "base"), ("dpo", "sft"), ("dpo", "base"), ("dpo", "base_rp"))
 METRICS = ("contradicted", "faithful_useful", "useful", "facts_covered", "states_change", "words",
-           "swapped", "cause", "sized")
+           "swapped", "praised", "cause", "sized")
 N_BOOT = 10_000
 
 
@@ -33,7 +33,7 @@ def score_file(path: Path, briefs: dict) -> dict[str, dict]:
         b = briefs[r["brief_id"]]
         out[b.id] = score(r["text"], b, r["finished"]) | {
             "swapped": swapped_order(r["text"], b), "cause": states_cause(r["text"]),
-            "sized": sizes_change(r["text"], b)}
+            "praised": calls_fall_improvement(r["text"], b), "sized": sizes_change(r["text"], b)}
     return out
 
 
@@ -118,6 +118,8 @@ def report(sizes=("1.5b", "0.5b")) -> None:
     for size in sizes:
         if list((OUTPUTS / size / "val").glob("tune-*.jsonl")):
             (REPORTS / "tuning.md").write_text(tuning(size), encoding="utf-8", newline="\n")
+        if (data.ROOT / "data" / f"pairs-{size}.jsonl").exists():
+            (REPORTS / f"pairs-{size}.md").write_text(pair_stats(size), encoding="utf-8", newline="\n")
         if not complete(size):
             continue
         scores = load_scores(size)
@@ -130,15 +132,36 @@ def report(sizes=("1.5b", "0.5b")) -> None:
     print(markdown(results))
 
 
+def pair_stats(size: str) -> str:
+    """What separates chosen from rejected texts, beyond the checker: whatever differs here, DPO can learn."""
+    briefs = {b.id: b for b in data.load("train")}
+    rows = read_jsonl(data.ROOT / "data" / f"pairs-{size}.jsonl")
+    checks = (("Words", lambda t, b: len(t.split())),
+              ("Source figures reported", lambda t, b: score(t, b)["facts_covered"]),
+              ("Contradicts the data (the checker)", lambda t, b: score(t, b)["contradicted"]),
+              ("From/to in the wrong order", swapped_order),
+              ("Calls a fall an improvement", calls_fall_improvement),
+              ("Invents a cause", lambda t, b: states_cause(t)),
+              ("Says how large the change was", sizes_change))
+    out = [f"# Preference pairs (Qwen2.5-{size.upper()})", "",
+           f"{len(rows)} pairs from {len({r['brief_id'] for r in rows})} training briefs.", "",
+           "| | Chosen | Rejected |", "| --- | --- | --- |"]
+    for name, f in checks:
+        v = [float(np.mean([f(r[side], briefs[r["brief_id"]]) for r in rows])) for side in ("chosen", "rejected")]
+        out.append(f"| {name} | " + " | ".join(f"{x:.0f}" if name == "Words" else f"{x:.1%}" for x in v) + " |")
+    return "\n".join(out) + "\n"
+
+
 def tuning(size: str) -> str:
     """Every DPO setting tried, on the validation set: one seed, and no test text was scored."""
     folder = OUTPUTS / size / "val"
     briefs = {b.id: b for b in data.load("val")}
-    cols = ("contradicted", "faithful_useful", "facts_covered", "states_change", "swapped", "cause", "sized", "words")
+    cols = ("contradicted", "faithful_useful", "facts_covered", "states_change", "swapped", "praised", "cause", "sized",
+            "words")
     out = [f"# DPO settings on the validation set (Qwen2.5-{size.upper()}, {len(briefs)} briefs, seed 0)", "",
            "| Model | Contradicts the data | Faithful and useful | Source figures reported | States a change "
-           "| From/to in the wrong order | Invents a cause | Says how large the change was | Words |",
-           "| --- " * 9 + "|"]
+           "| From/to in the wrong order | Calls a fall an improvement | Invents a cause | Says how large the change was "
+           "| Words |", "| --- " * 10 + "|"]
     for path in [folder / "base.jsonl", folder / "sft-seed0.jsonl", *sorted(folder.glob("tune-*.jsonl"))]:
         runs = list(score_file(path, briefs).values())
         v = {c: float(np.mean([r[c] for r in runs])) for c in cols}
@@ -180,11 +203,11 @@ def markdown(results: dict) -> str:
             out.append(f"| {SYSTEM_LABEL[a]} vs {SYSTEM_LABEL[b]} | "
                        + " | ".join(_points(v[m]) for m, _ in cols) + " |")
         out += ["", "What the checker does not look for (never part of the training signal):", "",
-                "| Model | From/to in the wrong order | Invents a cause | Says how large the change was |",
-                "| --- | --- | --- | --- |"]
+                "| Model | From/to in the wrong order | Calls a fall an improvement | Invents a cause "
+                "| Says how large the change was |", "| --- " * 5 + "|"]
         for s in SYSTEMS:
             v = r["systems"][s]
-            out.append(f"| {SYSTEM_LABEL[s]} | {_pct(v['swapped'])} | {_pct(v['cause'])} | {_pct(v['sized'])} |")
+            out.append(f"| {SYSTEM_LABEL[s]} | {_pct(v['swapped'])} | {_pct(v['praised'])} | {_pct(v['cause'])} | {_pct(v['sized'])} |")
         out += ["", "Contradicted commentaries by company or series:", "",
                 "| | Briefs | " + " | ".join(SYSTEM_LABEL[s] for s in SYSTEMS) + " |", "| --- " * (len(SYSTEMS) + 2) + "|"]
         for u, v in r["by_unit"].items():
