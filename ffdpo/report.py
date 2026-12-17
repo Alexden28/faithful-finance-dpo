@@ -1,0 +1,212 @@
+"""Score the saved commentaries and compare base, SFT and DPO with confidence intervals.
+
+Reads reports/outputs/ only, so it needs no GPU: every number in the README can be rebuilt
+from the committed files with `python -m ffdpo report`.
+"""
+from __future__ import annotations
+
+import json
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+
+from . import data
+from .generate import read_jsonl
+from .outside import states_cause, swapped_order
+from .score import score
+
+REPORTS = data.ROOT / "reports"
+OUTPUTS = REPORTS / "outputs"
+SYSTEMS = ("base_rp", "base", "sft", "dpo")
+SYSTEM_LABEL = {"base_rp": "Base, repetition penalty 1.1", "base": "Base", "sft": "+ SFT", "dpo": "+ SFT + DPO"}
+PAIRS = (("sft", "base"), ("dpo", "sft"), ("dpo", "base"), ("dpo", "base_rp"))
+METRICS = ("contradicted", "faithful_useful", "useful", "facts_covered", "states_change", "words",
+           "swapped", "cause")
+N_BOOT = 10_000
+
+
+def score_file(path: Path, briefs: dict) -> dict[str, dict]:
+    out = {}
+    for r in read_jsonl(path):
+        b = briefs[r["brief_id"]]
+        out[b.id] = score(r["text"], b, r["finished"]) | {
+            "swapped": swapped_order(r["text"], b), "cause": states_cause(r["text"])}
+    return out
+
+
+def load_scores(size: str, split: str = "test") -> dict[str, list[dict[str, dict]]]:
+    """system -> one {brief id: scores} per seed (the base model is not trained, so it has one)."""
+    briefs = {b.id: b for b in data.load(split)}
+    folder = OUTPUTS / size / split
+    files = {"base_rp": [folder / "base_rp.jsonl"], "base": [folder / "base.jsonl"], **{s: sorted(folder.glob(f"{s}-seed*.jsonl")) for s in ("sft", "dpo")}}
+    return {s: [score_file(p, briefs) for p in paths] for s, paths in files.items()}
+
+
+def arrays(scores: dict, ids: list[str], metric: str) -> dict[str, np.ndarray]:
+    """system -> seeds x briefs."""
+    return {s: np.array([[float(run[i][metric]) for i in ids] for run in runs]) for s, runs in scores.items()}
+
+
+def resample(units: list[str], n_seeds: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """One bootstrap draw: units, then briefs inside each drawn unit, then training seeds.
+
+    Companies are redrawn among companies and macro series among series, so every draw keeps
+    the same mix. Drawing whole units is what makes the interval honest about new companies.
+    """
+    units_arr = np.array(units)
+    names = sorted(set(units))
+    picked = []
+    for group in ([u for u in names if not u.startswith("US ")], [u for u in names if u.startswith("US ")]):
+        for u in rng.choice(group, len(group)) if group else []:
+            members = np.flatnonzero(units_arr == u)
+            picked.append(rng.choice(members, len(members)))
+    return np.concatenate(picked), rng.integers(0, n_seeds, n_seeds)
+
+
+def compare(scores: dict, units: dict[str, str], n_boot: int = N_BOOT) -> dict:
+    """Mean of each metric per system, and the paired differences, with 95% intervals."""
+    ids = sorted(units)
+    unit_list = [units[i] for i in ids]
+    n_seeds = len(scores["dpo"])
+    values = {m: arrays(scores, ids, m) for m in METRICS}
+    rng = np.random.default_rng(0)
+    draws = [resample(unit_list, n_seeds, rng) for _ in range(n_boot)]
+    out: dict = {"n_briefs": len(ids), "n_seeds": n_seeds, "systems": {s: {} for s in SYSTEMS},
+                 "differences": {f"{a}-{b}": {} for a, b in PAIRS}}
+    for m, by_system in values.items():
+        boot = {s: np.array([(x[seeds] if len(x) > 1 else x)[:, idx].mean() for idx, seeds in draws])
+                for s, x in by_system.items()}
+        for s, x in by_system.items():
+            per_seed = x.mean(axis=1)
+            out["systems"][s][m] = {"mean": float(x.mean()), "ci": _ci(boot[s]), "per_seed": per_seed.round(4).tolist()}
+        for a, b in PAIRS:  # same briefs and same seeds in every draw, so the comparison is paired
+            out["differences"][f"{a}-{b}"][m] = {"mean": float(by_system[a].mean() - by_system[b].mean()),
+                                                 "ci": _ci(boot[a] - boot[b])}
+    return out
+
+
+def _ci(x: np.ndarray) -> list[float]:
+    return [float(v) for v in np.percentile(x, [2.5, 97.5])]
+
+
+def by_unit(scores: dict, units: dict[str, str], metric: str = "contradicted") -> dict:
+    return {u: {"n": sum(v == u for v in units.values())}
+            | {s: float(np.mean([run[i][metric] for run in runs for i in units if units[i] == u]))
+               for s, runs in scores.items()} for u in sorted(set(units.values()))}
+
+
+def errors_per_100(scores: dict) -> dict:
+    """Contradictions of each type per 100 commentaries."""
+    out = {}
+    for s, runs in scores.items():
+        n = sum(len(r) for r in runs)
+        c = Counter(e for run in runs for v in run.values() for e in v["errors"])
+        out[s] = {e: round(100 * k / n, 1) for e, k in c.most_common()}
+    return out
+
+
+def complete(size: str) -> bool:
+    folder = OUTPUTS / size / "test"
+    return len(list(folder.glob("dpo-seed*.jsonl"))) > 0
+
+
+def report(sizes=("1.5b", "0.5b")) -> None:
+    results = {}
+    for size in sizes:
+        if not complete(size):
+            continue
+        scores = load_scores(size)
+        units = {b.id: data.unit_of(b) for b in data.load("test")}
+        results[size] = compare(scores, units) | {"by_unit": by_unit(scores, units),
+                                                  "errors_per_100": errors_per_100(scores)}
+    (REPORTS / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (REPORTS / "results.md").write_text(markdown(results), encoding="utf-8", newline="\n")
+    figure(results, REPORTS / "results.png")
+    print(markdown(results))
+
+
+def _pct(x: dict) -> str:
+    return f"{x['mean']:.1%} [{x['ci'][0]:.0%}, {x['ci'][1]:.0%}]"
+
+
+def _points(x: dict) -> str:
+    return f"{100 * x['mean']:+.1f} [{100 * x['ci'][0]:+.0f}, {100 * x['ci'][1]:+.0f}]"
+
+
+def markdown(results: dict) -> str:
+    cols = (("contradicted", "Contradicts the data"), ("faithful_useful", "Faithful and useful"),
+            ("facts_covered", "Source figures reported"), ("states_change", "States a change"))
+    out = ["# Frozen test set", ""]
+    for size, r in results.items():
+        out += [f"## Qwen2.5-{size.upper()}-Instruct ({r['n_briefs']} briefs, {r['n_seeds']} training seeds)", "",
+                "| Model | " + " | ".join(label for _, label in cols) + " | Words |", "| --- " * (len(cols) + 2) + "|"]
+        for s in SYSTEMS:
+            v = r["systems"][s]
+            out.append(f"| {SYSTEM_LABEL[s]} | " + " | ".join(_pct(v[m]) for m, _ in cols)
+                       + f" | {v['words']['mean']:.0f} |")
+        out += ["", "Differences in percentage points:", "",
+                "| | " + " | ".join(label for _, label in cols) + " |", "| --- " * (len(cols) + 1) + "|"]
+        for d, v in r["differences"].items():
+            a, b = d.split("-")
+            out.append(f"| {SYSTEM_LABEL[a]} vs {SYSTEM_LABEL[b]} | "
+                       + " | ".join(_points(v[m]) for m, _ in cols) + " |")
+        out += ["", "Errors the checker does not look for:", "",
+                "| Model | From/to in the wrong order | Invents a cause |", "| --- | --- | --- |"]
+        for s in SYSTEMS:
+            v = r["systems"][s]
+            out.append(f"| {SYSTEM_LABEL[s]} | {_pct(v['swapped'])} | {_pct(v['cause'])} |")
+        out += ["", "Contradicted commentaries by company or series:", "",
+                "| | Briefs | " + " | ".join(SYSTEM_LABEL[s] for s in SYSTEMS) + " |", "| --- " * (len(SYSTEMS) + 2) + "|"]
+        for u, v in r["by_unit"].items():
+            out.append(f"| {u} | {v['n']} | " + " | ".join(f"{v[s]:.0%}" for s in SYSTEMS) + " |")
+        kinds = sorted({e for s in SYSTEMS for e in r["errors_per_100"][s]},
+                       key=lambda e: -r["errors_per_100"]["base"].get(e, 0))
+        out += ["", "Contradictions per 100 commentaries, by type:", "",
+                "| Type | " + " | ".join(SYSTEM_LABEL[s] for s in SYSTEMS) + " |", "| --- " * (len(SYSTEMS) + 1) + "|"]
+        out += [f"| {e} | " + " | ".join(f"{r['errors_per_100'][s].get(e, 0):.1f}" for s in SYSTEMS) + " |"
+                for e in kinds]
+        out.append("")
+    return "\n".join(out)
+
+
+def figure(results: dict, path: Path) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ink, muted, grid = "#191919", "#666666", "#e4e4e4"
+    colors = {"1.5b": "#257de0", "0.5b": "#f47230"}
+    panels = (("contradicted", "Contradicts the data", "lower is better"),
+              ("faithful_useful", "Faithful and useful", "higher is better"),
+              ("facts_covered", "Source figures reported", "higher is better"))
+    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.1), dpi=160, sharey=True)
+    off = {s: (i - (len(results) - 1) / 2) * 0.3 for i, s in enumerate(results)}
+    for ax, (metric, title, note) in zip(axes, panels):
+        for size, r in results.items():
+            for y, s in enumerate(SYSTEMS):
+                v = r["systems"][s][metric]
+                lo, hi = (100 * c for c in v["ci"])
+                ax.plot([lo, hi], [y + off[size]] * 2, color=colors[size], lw=2, solid_capstyle="round")
+                ax.plot(100 * v["mean"], y + off[size], "o", ms=8, color=colors[size], mec="white", mew=1.5,
+                        label=f"Qwen2.5-{size.upper()}" if y == 0 else None)
+                ax.text(100 * v["mean"], y + off[size] - 0.11, f"{100 * v['mean']:.0f}", ha="center", va="bottom",
+                        fontsize=8, color=ink)
+        ax.set_title(title, fontsize=10, color=ink, loc="left", pad=18)
+        ax.text(0, 1.03, f"% of commentaries, {note}" if metric != "facts_covered" else f"% of figures, {note}",
+                transform=ax.transAxes, fontsize=7.5, color=muted)
+        ax.set_xlim(0, 100)
+        ax.set_ylim(len(SYSTEMS) - 0.45, -0.55)
+        ax.set_yticks(range(len(SYSTEMS)), [SYSTEM_LABEL[s] for s in SYSTEMS], color=ink, fontsize=9)
+        ax.grid(axis="x", color=grid, lw=0.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0, colors=muted, labelsize=8)
+        ax.tick_params(axis="y", labelcolor=ink, labelsize=9)
+        for side in ax.spines.values():
+            side.set_visible(False)
+    if len(results) > 1:
+        axes[0].legend(*axes[0].get_legend_handles_labels(), frameon=False, fontsize=8, ncol=2, loc="upper left",
+                       bbox_to_anchor=(0, -0.1), labelcolor=ink)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
