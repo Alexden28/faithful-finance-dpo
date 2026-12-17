@@ -1,0 +1,19 @@
+# Exact versions used for the results in README.md (Python 3.13, Windows 11, RTX 5070 Laptop 8 GB).
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0
+transformers==5.3.0
+trl==1.20.0
+peft==0.21.2
+accelerate==1.15.0
+datasets==5.0.0
+numpy==2.4.2
+pandas==2.3.3
+matplotlib==3.10.8
+requests==2.32.5
+psutil==7.2.2
+pytest==9.1.1
+# The fact checker and the brief builder, at the version used here.
+finllm-qa @ git+https://github.com/Alexden28/finllm-qa@4adb244
+# Dependencies of datasets and torch: Windows Smart App Control blocked the DLLs of newer releases.
+xxhash==3.6.0
+optree==0.18.0

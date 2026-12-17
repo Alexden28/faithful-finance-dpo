@@ -114,6 +114,8 @@ def complete(size: str) -> bool:
 def report(sizes=("1.5b", "0.5b")) -> None:
     results = {}
     for size in sizes:
+        if list((OUTPUTS / size / "val").glob("tune-*.jsonl")):
+            (REPORTS / "tuning.md").write_text(tuning(size), encoding="utf-8", newline="\n")
         if not complete(size):
             continue
         scores = load_scores(size)
@@ -124,6 +126,22 @@ def report(sizes=("1.5b", "0.5b")) -> None:
     (REPORTS / "results.md").write_text(markdown(results), encoding="utf-8", newline="\n")
     figure(results, REPORTS / "results.png")
     print(markdown(results))
+
+
+def tuning(size: str) -> str:
+    """Every DPO setting tried, on the validation set: one seed, and no test text was scored."""
+    folder = OUTPUTS / size / "val"
+    briefs = {b.id: b for b in data.load("val")}
+    cols = ("contradicted", "faithful_useful", "facts_covered", "states_change", "words")
+    out = [f"# DPO settings on the validation set (Qwen2.5-{size.upper()}, {len(briefs)} briefs, seed 0)", "",
+           "| Model | Contradicts the data | Faithful and useful | Source figures reported | States a change | Words |",
+           "| --- " * 6 + "|"]
+    for path in [folder / "base.jsonl", folder / "sft-seed0.jsonl", *sorted(folder.glob("tune-*.jsonl"))]:
+        runs = list(score_file(path, briefs).values())
+        v = {c: float(np.mean([r[c] for r in runs])) for c in cols}
+        name = path.stem.replace("tune-learning_rate", "DPO, lr ").replace("-beta", ", β ")
+        out.append(f"| {name} | " + " | ".join(f"{v[c]:.1%}" for c in cols[:-1]) + f" | {v['words']:.0f} |")
+    return "\n".join(out) + "\n"
 
 
 def _pct(x: dict) -> str:

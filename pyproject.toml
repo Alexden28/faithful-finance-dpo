@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "faithful-finance-dpo"
+version = "0.1.0"
+description = "Does SFT, then DPO, make a small LLM contradict its financial data less often, without writing less?"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Pasquale Alessandro Denora" }]
+
+[tool.setuptools]
+packages = ["ffdpo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning"]
