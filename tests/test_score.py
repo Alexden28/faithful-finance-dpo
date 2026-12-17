@@ -1,6 +1,6 @@
 from finllm_qa.briefs import Brief
 
-from ffdpo.outside import states_cause, swapped_order
+from ffdpo.outside import sizes_change, states_cause, swapped_order
 from ffdpo.pairs import MAX_PER_BRIEF, build_pairs
 from ffdpo.score import score
 
@@ -48,6 +48,13 @@ def test_swapped_order_is_seen_outside_the_checker():
 def test_invented_cause():
     assert states_cause("Prices rose due to strong demand.")
     assert not states_cause(GOOD)
+
+
+def test_size_of_change_is_a_figure_not_in_the_brief():
+    assert not sizes_change("US CPI inflation rose to 2.87% in December 2024 from 2.71% in November 2024.", CPI)
+    assert sizes_change("US CPI inflation rose by 0.16 percentage points to 2.87%.", CPI)
+    assert sizes_change("WTI crude rose 0.2% to USD 70.12 per barrel.", OIL)
+    assert not sizes_change("WTI crude rose from USD 69.95 per barrel to USD 70.12 per barrel.", OIL)
 
 
 def test_pairs_need_both_sides_and_match_length():

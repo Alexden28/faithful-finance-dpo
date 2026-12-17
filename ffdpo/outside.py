@@ -1,6 +1,7 @@
-"""Two errors the checker does not look for, so they are never part of the training signal.
+"""What the checker does not look for, so it is never part of the training signal.
 
-If training only taught the model to please the checker, these would not improve.
+Two errors: if training only taught the model to please the checker, these would not improve.
+One loss: a model can avoid arithmetic mistakes by no longer saying how large a change was.
 """
 from __future__ import annotations
 
@@ -38,3 +39,9 @@ def swapped_order(text: str, b: Brief) -> bool:
 
 def states_cause(text: str) -> bool:
     return bool(CAUSE_RE.search(text))
+
+
+def sizes_change(text: str, b: Brief) -> bool:
+    """A percentage or percentage-point figure that is not one of the brief's values: a computed change."""
+    values = [v for pair in b.values.values() for v in pair]
+    return any(m.kind in ("pct", "pp") and not any(matches(m, v) for v in values) for m in find_numbers(text))

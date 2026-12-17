@@ -13,8 +13,9 @@ import numpy as np
 
 from . import data
 from .generate import read_jsonl
-from .outside import states_cause, swapped_order
+from .outside import sizes_change, states_cause, swapped_order
 from .score import score
+from .train import DPO
 
 REPORTS = data.ROOT / "reports"
 OUTPUTS = REPORTS / "outputs"
@@ -22,7 +23,7 @@ SYSTEMS = ("base_rp", "base", "sft", "dpo")
 SYSTEM_LABEL = {"base_rp": "Base, repetition penalty 1.1", "base": "Base", "sft": "+ SFT", "dpo": "+ SFT + DPO"}
 PAIRS = (("sft", "base"), ("dpo", "sft"), ("dpo", "base"), ("dpo", "base_rp"))
 METRICS = ("contradicted", "faithful_useful", "useful", "facts_covered", "states_change", "words",
-           "swapped", "cause")
+           "swapped", "cause", "sized")
 N_BOOT = 10_000
 
 
@@ -31,7 +32,8 @@ def score_file(path: Path, briefs: dict) -> dict[str, dict]:
     for r in read_jsonl(path):
         b = briefs[r["brief_id"]]
         out[b.id] = score(r["text"], b, r["finished"]) | {
-            "swapped": swapped_order(r["text"], b), "cause": states_cause(r["text"])}
+            "swapped": swapped_order(r["text"], b), "cause": states_cause(r["text"]),
+            "sized": sizes_change(r["text"], b)}
     return out
 
 
@@ -132,15 +134,23 @@ def tuning(size: str) -> str:
     """Every DPO setting tried, on the validation set: one seed, and no test text was scored."""
     folder = OUTPUTS / size / "val"
     briefs = {b.id: b for b in data.load("val")}
-    cols = ("contradicted", "faithful_useful", "facts_covered", "states_change", "words")
+    cols = ("contradicted", "faithful_useful", "facts_covered", "states_change", "swapped", "cause", "sized", "words")
     out = [f"# DPO settings on the validation set (Qwen2.5-{size.upper()}, {len(briefs)} briefs, seed 0)", "",
-           "| Model | Contradicts the data | Faithful and useful | Source figures reported | States a change | Words |",
-           "| --- " * 6 + "|"]
+           "| Model | Contradicts the data | Faithful and useful | Source figures reported | States a change "
+           "| From/to in the wrong order | Invents a cause | Says how large the change was | Words |",
+           "| --- " * 9 + "|"]
     for path in [folder / "base.jsonl", folder / "sft-seed0.jsonl", *sorted(folder.glob("tune-*.jsonl"))]:
         runs = list(score_file(path, briefs).values())
         v = {c: float(np.mean([r[c] for r in runs])) for c in cols}
-        name = path.stem.replace("tune-learning_rate", "DPO, lr ").replace("-beta", ", β ")
+        name = {"base": "Base", "sft-seed0": "+ SFT"}.get(path.stem) or (
+            path.stem.replace("tune-learning_rate", "+ SFT + DPO, lr ").replace("-beta", ", β "))
         out.append(f"| {name} | " + " | ".join(f"{v[c]:.1%}" for c in cols[:-1]) + f" | {v['words']:.0f} |")
+    chosen = f"lr {DPO['learning_rate']:g}, β {DPO['beta']:g}"
+    out += ["", "- Rule: the highest share of faithful and useful commentaries, the one measure that asks for both "
+            "halves of the question (no contradiction, and a commentary worth reading).",
+            f"- Chosen: {chosen}, now the default in `ffdpo/train.py` and used for all three seeds.",
+            "- With 70 briefs and one seed, one brief is 1.4 points: settings that close are a tie, not a ranking.",
+            "- No test commentary of a trained model had been written when this choice was made."]
     return "\n".join(out) + "\n"
 
 
@@ -169,11 +179,12 @@ def markdown(results: dict) -> str:
             a, b = d.split("-")
             out.append(f"| {SYSTEM_LABEL[a]} vs {SYSTEM_LABEL[b]} | "
                        + " | ".join(_points(v[m]) for m, _ in cols) + " |")
-        out += ["", "Errors the checker does not look for:", "",
-                "| Model | From/to in the wrong order | Invents a cause |", "| --- | --- | --- |"]
+        out += ["", "What the checker does not look for (never part of the training signal):", "",
+                "| Model | From/to in the wrong order | Invents a cause | Says how large the change was |",
+                "| --- | --- | --- | --- |"]
         for s in SYSTEMS:
             v = r["systems"][s]
-            out.append(f"| {SYSTEM_LABEL[s]} | {_pct(v['swapped'])} | {_pct(v['cause'])} |")
+            out.append(f"| {SYSTEM_LABEL[s]} | {_pct(v['swapped'])} | {_pct(v['cause'])} | {_pct(v['sized'])} |")
         out += ["", "Contradicted commentaries by company or series:", "",
                 "| | Briefs | " + " | ".join(SYSTEM_LABEL[s] for s in SYSTEMS) + " |", "| --- " * (len(SYSTEMS) + 2) + "|"]
         for u, v in r["by_unit"].items():

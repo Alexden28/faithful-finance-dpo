@@ -14,7 +14,7 @@ COMMON = {"max_length": 768, "warmup_steps": 0.1, "lr_scheduler_type": "linear",
 # 16 examples per update in both stages. A DPO example is two texts, so its micro-batch is half as big.
 SFT = {"learning_rate": 2e-4, "num_train_epochs": 3,
        "per_device_train_batch_size": 4, "gradient_accumulation_steps": 4}
-DPO = {"learning_rate": 1e-4, "num_train_epochs": 3, "beta": 0.1,
+DPO = {"learning_rate": 1e-4, "num_train_epochs": 3, "beta": 0.3,  # chosen on validation: reports/tuning.md
        "per_device_train_batch_size": 2, "gradient_accumulation_steps": 8,
        "precompute_ref_log_probs": True}  # the reference never changes: one pass, not one per step
 
