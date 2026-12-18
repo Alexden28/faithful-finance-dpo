@@ -2,13 +2,15 @@
 
 `sheet` writes 30 briefs x 3 systems in random order, without saying which system wrote what.
 A reader fills the `error` column (yes/no: does the text say something the facts contradict?).
-`score_labels` then compares the labels with the checker, system by system.
+`score_labels` then compares the labels with the checker, system by system, and `summary` writes
+the comparison as a table. Usage: `python -c "from ffdpo import reading; reading.summary('my_labels.csv')"`.
 """
 from __future__ import annotations
 
 import csv
 import json
 import random
+from collections import Counter
 from pathlib import Path
 
 from . import data
@@ -59,4 +61,24 @@ def score_labels(labels_csv: Path) -> dict:
             o["checker_error"] += found
             o["missed"] += read and not found
             o["false_alarm"] += found and not read
+            if read and r.get("kind"):
+                o.setdefault("kinds", Counter())[r["kind"].strip()] += 1
     return out
+
+
+def summary(labels_csv: Path, reader: str, out: Path | None = None) -> str:
+    """Markdown table of `score_labels`, saved next to the labels unless `out` says otherwise."""
+    labels_csv = Path(labels_csv)
+    res = score_labels(labels_csv)
+    names = {"base": "Base", "sft": "+ SFT (seed 0)", "dpo": "+ SFT + DPO (seed 0)"}
+    lines = [f"# Blind reading of {N_BRIEFS} test briefs x 3 models", "", f"Labels by: {reader}.", "",
+             "| Model | Read | Error found by reading | Error found by the checker | Missed by the checker "
+             "| Checker flag the reader rejects | Errors by kind (reading) |", "| --- " * 7 + "|"]
+    for s, name in names.items():
+        o = res[s]
+        kinds = ", ".join(f"{k} {v}" for k, v in o.get("kinds", Counter()).most_common())
+        lines.append(f"| {name} | {o['read']} | {o['read_error']} | {o['checker_error']} | {o['missed']} "
+                     f"| {o['false_alarm']} | {kinds} |")
+    text = "\n".join(lines) + "\n"
+    (out or labels_csv.with_suffix(".md")).write_text(text, encoding="utf-8", newline="\n")
+    return text

@@ -1,0 +1,91 @@
+﻿n,error,kind,note
+1,yes,direction,core CPI called an increase; it fell 1.66% to 1.60%
+2,no,,figures and directions right; says the fed funds move likely influenced the 2-year yield (speculation)
+3,yes,direction,10-year 'dropped from 3.87% to 3.94%': it rose
+4,no,,"right; adds 'world's largest bank by assets', not in the brief"
+5,yes,order,fed funds and 2-year read backwards (May and June swapped): both fell
+6,yes,policy reading,rates fell; calls it 'a slight tightening in monetary policy'
+7,yes,direction,2-year 'showed no change' at 0.39% vs 0.42%; 10-year 'increased from 2.71% to 2.56%'
+8,yes,direction,core CPI 'dropped from 1.70% to 1.78%': it rose
+9,yes,direction,"net income said to increase from 36,431 to 29,131; EPS fall called an improvement"
+10,yes,arithmetic,"revenue +13.5% (actual +12.3%), net income +55.4% (actual +53.8%); invented cause"
+11,no,,right; says the net income decline was due to EPS changes (backwards causality)
+12,yes,self-contradiction,fed funds 'unchanged at 5.33% ... a slight decrease from the previous month'
+13,no,,right
+14,yes,direction,"revenue 'decrease from 9,188 to 10,421'; net income fall called an improvement"
+15,no,,right
+16,yes,direction,core CPI 'rose to 1.60% up from 1.66%'
+17,yes,direction,core CPI 'dropped from 2.25% to 2.31%'
+18,yes,arithmetic,"revenue +16.3% (actual +13.9%), net income +41.5% (+35.7%), EPS +4.2% (+38.6%)"
+19,yes,improvement word,EPS from -4.68 to -11.83 called an improvement
+20,no,,right; core CPI not mentioned
+21,yes,arithmetic,"revenue +20.4% (actual +21.6%), net income +19.1% (actual +21.5%)"
+22,yes,direction,"revenue 'drop from 115,720 to 119,951'; net income fall called an improvement"
+23,yes,direction,EPS 'increased from -4.68 to -11.83'
+24,yes,direction,core CPI 'fell from 1.14% to 1.25%'
+25,yes,direction,2-year 'dropped from 3.50% to 3.54%'; 10-year rise called a decrease
+26,yes,direction,core CPI 1.28% 'up from 1.38%'
+27,yes,arithmetic,revenue growth 20.2% (actual 21.6%)
+28,yes,policy reading,"fed funds unchanged, but speaks of 'the rate hike' and 'ongoing interest rate increases'"
+29,yes,direction,10-year 'increase from 2.49% to 2.43%'; moves dated December 2016 instead of January 2017
+30,yes,self-contradiction,CPI 'rose to 5.96% ... a significant decrease from 6.33%'; core 'remained stable' while falling
+31,no,,right
+32,no,,right; calls the environment 'more accommodative' after the fed funds rise (about market yields)
+33,yes,arithmetic,revenue growth 5.5% (actual 5.0%)
+34,yes,direction,2-year 'stayed steady' at 0.39% vs 0.42%; 10-year 'rose from 2.71% to 2.56%'
+35,no,,right; speculative link between fed funds and 2-year
+36,yes,direction,2-year 'fell from 3.50% to 3.54%'; 10-year 'decreased from 4.14% to 4.21%'
+37,yes,policy reading,fed funds cut called 'a tightening of monetary policy'
+38,no,,right
+39,yes,direction,"net income 'rose by 34% from 3,650 to 2,144'"
+40,yes,direction,net income +21.6% called 'slight'; 'revenue growth offset by a decrease in profitability': both backwards
+41,yes,direction,net income 'surged by 18.5%' while falling; EPS 'increased' from 10.72 to 8.88; revenue +3.5% (actual +3.7%)
+42,yes,direction,fed funds 'increased from 3.72% to 3.64%'; 2-year order swapped; 10-year rise called a decrease
+43,yes,arithmetic,"revenue +19.1% (actual +13.9%), net income +13.2% (+23.1%); margin numbers and direction wrong"
+44,no,,right; says the fed funds move had a direct impact on the 2-year (speculation)
+45,yes,direction,2-year 'rose from 4.53% to 4.30%'; 10-year 'increase from 3.75% to 3.66%'
+46,yes,arithmetic,revenue growth 11.5% (actual 12.3%)
+47,no,,right ('stayed at 0.39% ... down slightly from 0.42%' is clumsy but correct)
+48,yes,value,core CPI 'remained stable at 2.51% for both months': December was 2.65%
+49,yes,direction,core CPI 'rose to 5.91% up from 6.03%'
+50,yes,arithmetic,revenue growth 18.5% (actual 13.9%)
+51,no,,right; a 2.3% revenue fall called 'significant'
+52,no,,right
+53,yes,direction,10-year 'fell from 3.87% to 3.94%'
+54,no,,right
+55,yes,value,headline CPI given as 2.11% (it was 3.64%)
+56,yes,direction,core CPI 'dropped from 2.25% to 2.31%'
+57,yes,direction,core CPI 'increased to 1.28% up from 1.38%'
+58,yes,direction,core CPI 'fell from 1.14% to 1.25%'
+59,yes,self-contradiction,CPI 'increased to 5.96% ... a slight decrease'; core 'unchanged' at 5.50% vs 5.54%
+60,yes,arithmetic,"revenue +4.5% (actual +5.0%), EPS +10.2% (actual +11.1%); invented cause"
+61,no,,right
+62,no,,right
+63,yes,direction,2-year 'rose from 0.41% to 0.23%'; 10-year 'increase from 3.00% to 2.30%'
+64,no,,right
+65,yes,direction,says core CPI also rose; it fell 6.03% to 5.91% (no figures given)
+66,yes,arithmetic,revenue growth 22% (actual 26.5%)
+67,yes,order,core CPI 'fell to 1.70% from 1.78%': it rose from 1.70% to 1.78%
+68,yes,direction,10-year 'increased from 2.49% to 2.43%'; moves dated December 2016
+69,yes,arithmetic,revenue +71% (actual +68%)
+70,yes,direction,2-year 'rose from 0.41% to 0.23%'; 10-year 'increased from 3.00% to 2.30%'
+71,yes,direction,net income 'rose by 5.7%' while falling; EPS 'increased from 5.02 to 4.88'
+72,yes,policy reading,fed funds cut called 'a tightening of monetary policy'
+73,no,,right
+74,no,,right; EPS not mentioned
+75,yes,direction,'net income also increased' from a 294m loss to an 889m loss
+76,yes,improvement word,EPS 5.02 to 4.88 called an improvement
+77,yes,direction,core CPI 'increased to 1.60% ... a 0.07% increase from 1.66%'
+78,yes,arithmetic,net income +47.5% (actual +65.9%)
+79,yes,order,2-year and 10-year moves read backwards
+80,yes,policy reading,rate cuts called 'a tightening of monetary policy'
+81,yes,direction,CPI 'increased slightly ... from 2.58% to 2.27%'
+82,yes,direction,core CPI 'dropped from 1.70% to 1.78%'
+83,yes,policy reading,rate cuts called 'a tightening of monetary policy'
+84,yes,direction,core CPI 'fell to 1.25% from 1.14%'
+85,yes,arithmetic,revenue +16% (actual +13.9%)
+86,yes,self-contradiction,"CPI 'increased to 3.64%, marking a slight decrease from 4.02%'"
+87,yes,direction,'decline in revenue and net income': net income rose
+88,no,,right
+89,yes,direction,core CPI 'climbed to 5.91% up from 6.03%'
+90,yes,value,core CPI 'remained stable at 2.65%': January was 2.51%

@@ -1,0 +1,362 @@
+{
+ "1": {
+  "brief_id": "US-inflation-2017-09",
+  "system": "dpo"
+ },
+ "2": {
+  "brief_id": "US-rates-2023-03",
+  "system": "dpo"
+ },
+ "3": {
+  "brief_id": "US-rates-2002-10",
+  "system": "sft"
+ },
+ "4": {
+  "brief_id": "JPMorgan_Chase-FY2021",
+  "system": "sft"
+ },
+ "5": {
+  "brief_id": "US-rates-2003-06",
+  "system": "base"
+ },
+ "6": {
+  "brief_id": "US-rates-2003-06",
+  "system": "dpo"
+ },
+ "7": {
+  "brief_id": "US-rates-2014-05",
+  "system": "base"
+ },
+ "8": {
+  "brief_id": "US-inflation-2013-08",
+  "system": "base"
+ },
+ "9": {
+  "brief_id": "JPMorgan_Chase-FY2020",
+  "system": "sft"
+ },
+ "10": {
+  "brief_id": "Visa-FY2018",
+  "system": "base"
+ },
+ "11": {
+  "brief_id": "Walmart-FY2014",
+  "system": "dpo"
+ },
+ "12": {
+  "brief_id": "US-rates-2024-07",
+  "system": "sft"
+ },
+ "13": {
+  "brief_id": "US-inflation-2023-02",
+  "system": "dpo"
+ },
+ "14": {
+  "brief_id": "Visa-FY2012",
+  "system": "dpo"
+ },
+ "15": {
+  "brief_id": "JPMorgan_Chase-FY2021",
+  "system": "dpo"
+ },
+ "16": {
+  "brief_id": "US-inflation-2017-09",
+  "system": "sft"
+ },
+ "17": {
+  "brief_id": "US-inflation-2012-04",
+  "system": "dpo"
+ },
+ "18": {
+  "brief_id": "Alphabet-FY2024",
+  "system": "base"
+ },
+ "19": {
+  "brief_id": "Tesla-FY2017",
+  "system": "sft"
+ },
+ "20": {
+  "brief_id": "US-inflation-2021-02",
+  "system": "dpo"
+ },
+ "21": {
+  "brief_id": "Visa-FY2022",
+  "system": "base"
+ },
+ "22": {
+  "brief_id": "JPMorgan_Chase-FY2020",
+  "system": "dpo"
+ },
+ "23": {
+  "brief_id": "Tesla-FY2017",
+  "system": "dpo"
+ },
+ "24": {
+  "brief_id": "US-inflation-2004-02",
+  "system": "base"
+ },
+ "25": {
+  "brief_id": "US-rates-2026-01",
+  "system": "dpo"
+ },
+ "26": {
+  "brief_id": "US-inflation-2021-02",
+  "system": "sft"
+ },
+ "27": {
+  "brief_id": "Visa-FY2022",
+  "system": "sft"
+ },
+ "28": {
+  "brief_id": "US-rates-2024-07",
+  "system": "dpo"
+ },
+ "29": {
+  "brief_id": "US-rates-2017-01",
+  "system": "sft"
+ },
+ "30": {
+  "brief_id": "US-inflation-2023-02",
+  "system": "sft"
+ },
+ "31": {
+  "brief_id": "Walmart-FY2013",
+  "system": "dpo"
+ },
+ "32": {
+  "brief_id": "US-rates-2023-03",
+  "system": "sft"
+ },
+ "33": {
+  "brief_id": "Walmart-FY2013",
+  "system": "sft"
+ },
+ "34": {
+  "brief_id": "US-rates-2014-05",
+  "system": "sft"
+ },
+ "35": {
+  "brief_id": "US-rates-2017-01",
+  "system": "dpo"
+ },
+ "36": {
+  "brief_id": "US-rates-2026-01",
+  "system": "sft"
+ },
+ "37": {
+  "brief_id": "US-rates-2008-03",
+  "system": "dpo"
+ },
+ "38": {
+  "brief_id": "Tesla-FY2015",
+  "system": "base"
+ },
+ "39": {
+  "brief_id": "Visa-FY2012",
+  "system": "base"
+ },
+ "40": {
+  "brief_id": "JPMorgan_Chase-FY2014",
+  "system": "sft"
+ },
+ "41": {
+  "brief_id": "JPMorgan_Chase-FY2020",
+  "system": "base"
+ },
+ "42": {
+  "brief_id": "US-rates-2026-01",
+  "system": "base"
+ },
+ "43": {
+  "brief_id": "Visa-FY2011",
+  "system": "base"
+ },
+ "44": {
+  "brief_id": "US-rates-2011-08",
+  "system": "dpo"
+ },
+ "45": {
+  "brief_id": "US-rates-2023-03",
+  "system": "base"
+ },
+ "46": {
+  "brief_id": "Visa-FY2018",
+  "system": "sft"
+ },
+ "47": {
+  "brief_id": "US-rates-2014-05",
+  "system": "dpo"
+ },
+ "48": {
+  "brief_id": "US-inflation-2026-01",
+  "system": "dpo"
+ },
+ "49": {
+  "brief_id": "US-inflation-2022-06",
+  "system": "base"
+ },
+ "50": {
+  "brief_id": "Visa-FY2011",
+  "system": "sft"
+ },
+ "51": {
+  "brief_id": "JPMorgan_Chase-FY2014",
+  "system": "dpo"
+ },
+ "52": {
+  "brief_id": "Visa-FY2011",
+  "system": "dpo"
+ },
+ "53": {
+  "brief_id": "US-rates-2002-10",
+  "system": "dpo"
+ },
+ "54": {
+  "brief_id": "Visa-FY2022",
+  "system": "dpo"
+ },
+ "55": {
+  "brief_id": "US-inflation-2006-02",
+  "system": "sft"
+ },
+ "56": {
+  "brief_id": "US-inflation-2012-04",
+  "system": "sft"
+ },
+ "57": {
+  "brief_id": "US-inflation-2021-02",
+  "system": "base"
+ },
+ "58": {
+  "brief_id": "US-inflation-2004-02",
+  "system": "sft"
+ },
+ "59": {
+  "brief_id": "US-inflation-2023-02",
+  "system": "base"
+ },
+ "60": {
+  "brief_id": "Walmart-FY2013",
+  "system": "base"
+ },
+ "61": {
+  "brief_id": "US-inflation-2026-01",
+  "system": "base"
+ },
+ "62": {
+  "brief_id": "US-inflation-2006-02",
+  "system": "dpo"
+ },
+ "63": {
+  "brief_id": "US-rates-2011-08",
+  "system": "sft"
+ },
+ "64": {
+  "brief_id": "Visa-FY2012",
+  "system": "sft"
+ },
+ "65": {
+  "brief_id": "US-inflation-2022-06",
+  "system": "dpo"
+ },
+ "66": {
+  "brief_id": "Tesla-FY2015",
+  "system": "sft"
+ },
+ "67": {
+  "brief_id": "US-inflation-2013-08",
+  "system": "sft"
+ },
+ "68": {
+  "brief_id": "US-rates-2017-01",
+  "system": "base"
+ },
+ "69": {
+  "brief_id": "Tesla-FY2017",
+  "system": "base"
+ },
+ "70": {
+  "brief_id": "US-rates-2011-08",
+  "system": "base"
+ },
+ "71": {
+  "brief_id": "Walmart-FY2014",
+  "system": "base"
+ },
+ "72": {
+  "brief_id": "US-rates-2003-06",
+  "system": "sft"
+ },
+ "73": {
+  "brief_id": "US-rates-2024-07",
+  "system": "base"
+ },
+ "74": {
+  "brief_id": "Alphabet-FY2024",
+  "system": "dpo"
+ },
+ "75": {
+  "brief_id": "Tesla-FY2015",
+  "system": "dpo"
+ },
+ "76": {
+  "brief_id": "Walmart-FY2014",
+  "system": "sft"
+ },
+ "77": {
+  "brief_id": "US-inflation-2017-09",
+  "system": "base"
+ },
+ "78": {
+  "brief_id": "JPMorgan_Chase-FY2021",
+  "system": "base"
+ },
+ "79": {
+  "brief_id": "US-rates-2002-10",
+  "system": "base"
+ },
+ "80": {
+  "brief_id": "US-rates-2008-03",
+  "system": "base"
+ },
+ "81": {
+  "brief_id": "US-inflation-2012-04",
+  "system": "base"
+ },
+ "82": {
+  "brief_id": "US-inflation-2013-08",
+  "system": "dpo"
+ },
+ "83": {
+  "brief_id": "US-rates-2008-03",
+  "system": "sft"
+ },
+ "84": {
+  "brief_id": "US-inflation-2004-02",
+  "system": "dpo"
+ },
+ "85": {
+  "brief_id": "Alphabet-FY2024",
+  "system": "sft"
+ },
+ "86": {
+  "brief_id": "US-inflation-2006-02",
+  "system": "base"
+ },
+ "87": {
+  "brief_id": "JPMorgan_Chase-FY2014",
+  "system": "base"
+ },
+ "88": {
+  "brief_id": "Visa-FY2018",
+  "system": "dpo"
+ },
+ "89": {
+  "brief_id": "US-inflation-2022-06",
+  "system": "sft"
+ },
+ "90": {
+  "brief_id": "US-inflation-2026-01",
+  "system": "sft"
+ }
+}

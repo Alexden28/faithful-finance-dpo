@@ -22,7 +22,7 @@ OUTPUTS = REPORTS / "outputs"
 SYSTEMS = ("base_rp", "base", "sft", "dpo")
 SYSTEM_LABEL = {"base_rp": "Base, repetition penalty 1.1", "base": "Base", "sft": "+ SFT", "dpo": "+ SFT + DPO"}
 PAIRS = (("sft", "base"), ("dpo", "sft"), ("dpo", "base"), ("dpo", "base_rp"))
-METRICS = ("contradicted", "faithful_useful", "useful", "facts_covered", "states_change", "words",
+METRICS = ("contradicted", "flagged", "faithful_useful", "useful", "facts_covered", "states_change", "words",
            "swapped", "praised", "cause", "sized")
 N_BOOT = 10_000
 
@@ -186,8 +186,9 @@ def _points(x: dict) -> str:
 
 
 def markdown(results: dict) -> str:
-    cols = (("contradicted", "Contradicts the data"), ("faithful_useful", "Faithful and useful"),
-            ("facts_covered", "Source figures reported"), ("states_change", "States a change"))
+    cols = (("contradicted", "Contradicts the data"), ("flagged", "Any checker finding"),
+            ("faithful_useful", "Faithful and useful"),
+            ("useful", "Useful, errors aside"), ("facts_covered", "Source figures reported"))
     out = ["# Frozen test set", ""]
     for size, r in results.items():
         out += [f"## Qwen2.5-{size.upper()}-Instruct ({r['n_briefs']} briefs, {r['n_seeds']} training seeds)", "",
@@ -259,6 +260,10 @@ def figure(results: dict, path: Path) -> None:
     if len(results) > 1:
         axes[0].legend(*axes[0].get_legend_handles_labels(), frameon=False, fontsize=8, ncol=2, loc="upper left",
                        bbox_to_anchor=(0, -0.1), labelcolor=ink)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    n = next(iter(results.values()))
+    fig.text(0.01, 0.015, f"Frozen test set, {n['n_briefs']} briefs from companies and macro series never seen in training. "
+             f"SFT and DPO: mean of {n['n_seeds']} training seeds. Lines: 95% bootstrap intervals.",
+             fontsize=7.5, color=muted)
     fig.savefig(path)
     plt.close(fig)
