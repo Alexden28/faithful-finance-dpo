@@ -6,3 +6,5 @@ __pycache__/
 # LoRA adapters: rebuilt by the pipeline
 runs/
 *.log
+# Italian study guide, kept local
+STUDIO.md
